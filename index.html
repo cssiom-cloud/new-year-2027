@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="friends">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080e1c">
+  <link rel="icon" type="image/svg+xml" href="assets/images/wax-seal-gold.svg">
+  <title>New Year 2027 - จดหมายปิดผนึก</title>
+  <meta name="description" content="จดหมายปิดผนึกสำหรับคืนข้ามปี 2027 เปิดอ่านได้เมื่อเข้าสู่วันที่ 1 มกราคม 2027 เวลา 00:00 น.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="New Year 2027 - คุณได้รับจดหมายปิดผนึก">
+  <meta property="og:description" content="แตะเปิดดูเคานต์ดาวน์ข้ามปีและจดหมายพิเศษที่เตรียมไว้ให้ตอนเที่ยงคืน">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="state-locked">
+  <!-- ชั้นภาพบรรยากาศกลางคืนซ้อนจางๆ ใต้ท้องฟ้าพลุ -->
+  <div class="backdrop-layer" aria-hidden="true">
+    <img id="backdrop-image" class="backdrop-photo" src="assets/images/bg-fireworks-night.jpg" alt="" decoding="async">
+    <div class="backdrop-vignette"></div>
+  </div>
+
+  <!-- ท้องฟ้าดาว ดาวตก และพลุ Interactive -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- ลวดลายมุมหน้าจอสไตล์ Art Nouveau -->
+  <div class="corner-ornaments" aria-hidden="true">
+    <img class="corner-flourish corner-tl tint-sky" src="assets/images/flourish-corner.svg" alt="">
+    <img class="corner-flourish corner-tr tint-sky" src="assets/images/flourish-corner.svg" alt="">
+    <img class="corner-flourish corner-bl tint-sky" src="assets/images/flourish-corner.svg" alt="">
+    <img class="corner-flourish corner-br tint-sky" src="assets/images/flourish-corner.svg" alt="">
+  </div>
+
+  <!-- แถบเหรียญควบคุมมุมบน -->
+  <header class="top-controls">
+    <div class="control-slot-left">
+      <button id="sky-toggle-btn" class="medallion-btn is-hidden" type="button" aria-label="พับจดหมายเพื่อชมพลุเต็มจอ">
+        <span class="medallion-disc">
+          <img class="medallion-art tint-sky" src="assets/images/fleuron-ornament.svg" alt="">
+        </span>
+        <span id="sky-toggle-label" class="medallion-label">ชมพลุ</span>
+      </button>
+    </div>
+
+    <div class="control-slot-right">
+      <button id="audio-toggle-btn" class="medallion-btn audio-medallion" type="button" role="switch" aria-checked="false" aria-label="เปิดหรือปิดเสียงบรรยากาศและเสียงพลุ">
+        <span class="medallion-disc">
+          <span class="audio-halo" aria-hidden="true"></span>
+          <img class="medallion-art bell-art" src="assets/images/bell-ornament.svg" alt="">
+          <span class="mute-slash" aria-hidden="true"></span>
+        </span>
+        <span id="audio-toggle-label" class="medallion-label">เปิดเสียง</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- พื้นที่หลักตรงกลาง -->
+  <main class="stage" id="main-stage">
+    <!-- โหมดก่อน 00:00 และหลังปลดล็อกก่อนเปิดซอง -->
+    <section id="envelope-stage" class="envelope-stage" aria-live="polite">
+      <div class="stage-heading reveal-item" style="--stagger: 0;">
+        <p id="stage-kicker" class="stage-kicker">นับถอยหลังสู่ปีใหม่</p>
+        <h1 id="stage-year" class="stage-year">2027</h1>
+        <img class="heading-divider tint-sky" src="assets/images/divider-flourish.svg" alt="" aria-hidden="true">
+      </div>
+
+      <!-- ตัวนับถอยหลังก่อน 00:00 -->
+      <div id="countdown-panel" class="countdown-panel reveal-item" style="--stagger: 1;">
+        <div class="countdown-grid" role="timer" aria-label="เวลาที่เหลือก่อนเข้าสู่ปี 2027">
+          <div class="time-unit">
+            <span id="cd-hours" class="time-value">00</span>
+            <span class="time-label">ชั่วโมง</span>
+          </div>
+          <span class="time-sep" aria-hidden="true">:</span>
+          <div class="time-unit">
+            <span id="cd-minutes" class="time-value">00</span>
+            <span class="time-label">นาที</span>
+          </div>
+          <span class="time-sep" aria-hidden="true">:</span>
+          <div class="time-unit">
+            <span id="cd-seconds" class="time-value">00</span>
+            <span class="time-label">วินาที</span>
+          </div>
+        </div>
+        <p id="locked-caption" class="stage-caption"></p>
+      </div>
+
+      <!-- ข้อความฉลองเมื่อถึง 00:00 -->
+      <div id="celebration-panel" class="celebration-panel is-hidden">
+        <p class="celebration-latin">HAPPY NEW YEAR</p>
+        <p id="celebration-thai" class="celebration-thai">สวัสดีปีใหม่ 2027</p>
+      </div>
+
+      <!-- ซองจดหมายกระดาษครีมประทับตราครั่ง -->
+      <div class="envelope-wrapper reveal-item" style="--stagger: 2;">
+        <div id="envelope" class="envelope is-locked">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter-peek" aria-hidden="true">
+            <div class="peek-line"></div>
+            <div class="peek-line short"></div>
+          </div>
+          <div class="envelope-front">
+            <div class="envelope-inner-border" aria-hidden="true"></div>
+            <div class="envelope-address">
+              <span id="envelope-label" class="envelope-eyebrow">จดหมายปิดผนึก</span>
+              <p id="envelope-recipient" class="envelope-recipient">ถึง คนพิเศษ</p>
+              <img class="envelope-divider tint-paper" src="assets/images/divider-flourish.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+          <div class="envelope-flap" aria-hidden="true"></div>
+
+          <!-- ปุ่มตราประทับครั่ง/เหรียญทองตรงกลางซอง -->
+          <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="ตราประทับซองจดหมายปี 2027">
+            <span class="seal-halo" aria-hidden="true"></span>
+            <img class="seal-img seal-locked-img" src="assets/images/wax-seal-antique.png" alt="">
+            <span class="seal-unlocked-wrap" aria-hidden="true">
+              <img class="seal-img seal-gold-img" src="assets/images/wax-seal-gold.svg" alt="">
+              <span class="seal-year-text">2027</span>
+            </span>
+          </button>
+        </div>
+
+        <p id="seal-status-text" class="seal-status-text">ซองจดหมายล็อกไว้จนกว่าจะถึง 00:00 น.</p>
+        <div id="lock-toast" class="lock-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- คำแนะนำแตะท้องฟ้าจุดพลุ -->
+      <p id="sky-hint" class="sky-hint reveal-item" style="--stagger: 3;">
+        แตะพื้นที่ท้องฟ้าเพื่อจุดพลุได้ทุกเมื่อ · แตะกระดิ่งมุมขวาบนเพื่อเปิดเสียงจริง
+      </p>
+    </section>
+
+    <!-- จดหมายที่เปิดอ่านแล้ว (สไลด์ขึ้นจากซอง) -->
+    <article id="letter-stage" class="letter-stage is-hidden" aria-label="จดหมายอวยพรปีใหม่ 2027">
+      <div class="letter-card" id="letter-card">
+        <div class="letter-paper-texture" aria-hidden="true"></div>
+
+        <!-- ลวดลายมุมกระดาษจดหมาย -->
+        <img class="card-corner card-corner-tl tint-paper" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+        <img class="card-corner card-corner-tr tint-paper" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+
+        <!-- กรอบหัวจดหมายเปลี่ยนตามโหมด (bleeding-heart สำหรับแฟน / art-nouveau สำหรับเพื่อน) -->
+        <div class="letter-crest-wrap">
+          <img id="letter-crest-img" class="letter-crest tint-paper" src="assets/images/frame-art-nouveau.svg" alt="" aria-hidden="true">
+        </div>
+
+        <div class="letter-header letter-block" style="--block-i: 0;">
+          <p class="letter-date">1 มกราคม 2027</p>
+          <p id="letter-greeting" class="letter-greeting">ถึง คนพิเศษ</p>
+          <h2 id="letter-title" class="letter-title">สวัสดีปีใหม่ 2027</h2>
+          <img class="letter-divider tint-paper" src="assets/images/divider-flourish.svg" alt="" aria-hidden="true">
+        </div>
+
+        <div id="letter-body" class="letter-body"></div>
+
+        <div class="letter-signature letter-block" style="--block-i: 4;">
+          <p id="letter-signoff" class="signature-note"></p>
+          <p id="letter-sender" class="signature-name"></p>
+        </div>
+
+        <img class="section-divider tint-paper" src="assets/images/divider-flourish.svg" alt="" aria-hidden="true">
+
+        <!-- โหมดแฟน: คูปองพิเศษ 2027 + เหรียญกุหลาบจุดพลุหัวใจ -->
+        <section id="partner-bonus" class="bonus-section is-hidden" aria-label="คูปองพิเศษประจำปี 2027">
+          <div class="bonus-header">
+            <h3 id="coupon-section-title" class="bonus-title">คูปองพิเศษประจำปี 2027</h3>
+            <p id="coupon-section-subtitle" class="bonus-subtitle"></p>
+          </div>
+
+          <div id="coupons-list" class="coupons-list"></div>
+
+          <div class="action-medallion-wrap">
+            <button id="heart-finale-btn" class="plaque-btn plaque-partner" type="button">
+              <span class="plaque-emblem">
+                <img class="plaque-art rose-art" src="assets/images/rose-ornament.svg" alt="">
+              </span>
+              <span class="plaque-copy">
+                <span class="plaque-title">จุดพลุรูปหัวใจฉลองปี 2027</span>
+                <span class="plaque-sub">พับจดหมายและปล่อยพลุโรสโกลด์เต็มท้องฟ้า</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- โหมดเพื่อน: เสี่ยงทายคำทำนายปี 2027 + ปุ่ม Grand Finale -->
+        <section id="friends-bonus" class="bonus-section is-hidden" aria-label="เสี่ยงทายดวงประจำปี 2027">
+          <div class="bonus-header">
+            <h3 id="fortune-section-title" class="bonus-title">เสี่ยงทายดวงประจำปี 2027</h3>
+            <p id="fortune-section-subtitle" class="bonus-subtitle"></p>
+          </div>
+
+          <div class="fortune-area">
+            <button id="fortune-draw-btn" class="celestial-btn" type="button">
+              <span class="celestial-ring" aria-hidden="true">
+                <img class="celestial-star tint-sky" src="assets/images/star-burst.svg" alt="">
+              </span>
+              <span class="celestial-core">
+                <span class="celestial-kicker">FORTUNE 2027</span>
+                <span id="fortune-btn-text" class="celestial-label">แตะเพื่อเปิดคำทำนาย</span>
+              </span>
+            </button>
+
+            <!-- การ์ดคำทำนายหลังสุ่ม (ออกแบบให้แคปหน้าจอได้สวยพอดี 1 ใบ) -->
+            <div id="fortune-result" class="fortune-card is-hidden" aria-live="polite">
+              <img class="fortune-corner fc-tl tint-sky" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+              <img class="fortune-corner fc-tr tint-sky" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+              <img class="fortune-corner fc-bl tint-sky" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+              <img class="fortune-corner fc-br tint-sky" src="assets/images/flourish-corner.svg" alt="" aria-hidden="true">
+
+              <div class="fortune-crest-box">
+                <img class="fortune-tracery tint-sky" src="assets/images/fortune-frame.svg" alt="" aria-hidden="true">
+                <p id="fortune-tier" class="fortune-tier"></p>
+              </div>
+
+              <h4 id="fortune-title" class="fortune-title"></h4>
+              <img class="fortune-divider tint-sky" src="assets/images/divider-flourish.svg" alt="" aria-hidden="true">
+              <p id="fortune-prediction" class="fortune-prediction"></p>
+
+              <div class="fortune-lucky">
+                <span class="fortune-lucky-label">สิ่งนำโชคประจำปี</span>
+                <span id="fortune-lucky-item" class="fortune-lucky-value"></span>
+              </div>
+
+              <div class="fortune-footer-row">
+                <span id="fortune-owner" class="fortune-owner">2027 KEEPSAKE</span>
+                <button id="fortune-redraw-btn" class="engraved-link-btn" type="button">เสี่ยงทายใบใหม่</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-medallion-wrap">
+            <button id="grand-finale-btn" class="plaque-btn plaque-friends" type="button">
+              <span class="plaque-emblem plaque-emblem-star">
+                <img class="plaque-art seal-plaque-art" src="assets/images/wax-seal-gold.svg" alt="">
+              </span>
+              <span class="plaque-copy">
+                <span class="plaque-title">จุดพลุชุดใหญ่ Grand Finale</span>
+                <span class="plaque-sub">พับจดหมายและปล่อยพลุฉลองปี 2027 เต็มท้องฟ้า</span>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- แถบควบคุมขนาดกะทัดรัดเมื่อพับจดหมายลงไปชมพลุเต็มจอ -->
+    <div id="sky-dock" class="sky-dock is-hidden">
+      <button id="dock-fire-btn" class="dock-plaque" type="button">
+        <span class="dock-emblem">
+          <img id="dock-fire-img" class="dock-art" src="assets/images/wax-seal-gold.svg" alt="">
+        </span>
+        <span id="dock-fire-label" class="dock-text">จุดพลุชุดใหญ่</span>
+      </button>
+      <button id="dock-reopen-btn" class="dock-plaque dock-secondary" type="button">
+        <span class="dock-emblem">
+          <img class="dock-art tint-sky" src="assets/images/fleuron-ornament.svg" alt="">
+        </span>
+        <span class="dock-text">เปิดอ่านจดหมาย</span>
+      </button>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="fireworks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
